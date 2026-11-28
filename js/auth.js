@@ -1,28 +1,35 @@
 
 import { supabase } from "./config.js";
 
-
-// =============================================
-// GET THE CURRENTLY AUTHENTICATED USER'S PROFILE
-// =============================================
+/* =========================================
+   GET CURRENT USER PROFILE
+========================================= */
 
 export async function getCurrentProfile() {
-
-    const { data: { user }, error: userError } =
-        await supabase.auth.getUser();
+    const {
+        data: { user },
+        error: userError
+    } = await supabase.auth.getUser();
 
     if (userError || !user) {
         return null;
     }
 
-    const { data: profile, error } = await supabase
+    const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("*")
+        .select(`
+            id,
+            full_name,
+            matric_no,
+            email,
+            role,
+            approval_status,
+            avatar_url
+        `)
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
-    if (error) {
-        console.error("Profile loading error:", error.message);
+    if (profileError || !profile) {
         return null;
     }
 
@@ -30,220 +37,77 @@ export async function getCurrentProfile() {
 }
 
 
-// =============================================
-// EXTRACT EDGE FUNCTION ERRORS
-// =============================================
+/* =========================================
+   EDGE FUNCTION ERROR HANDLER
+========================================= */
 
 async function getFunctionError(error) {
-
-    let message = error?.message || "Unknown login error.";
-
     if (error?.context) {
-
         try {
+            const response = error.context;
 
-            const response = error.context.clone
-                ? error.context.clone()
-                : error.context;
+            if (typeof response.json === "function") {
+                const data = await response.json();
 
-            const responseText = await response.text();
-
-            if (responseText) {
-
-                try {
-                    const responseData = JSON.parse(responseText);
-
-                    message =
-                        responseData.error ||
-                        responseData.message ||
-                        responseData.msg ||
-                        responseText;
-
-                } catch {
-                    message = responseText;
+                if (data?.error) {
+                    return data.error;
                 }
             }
-
-        } catch (readError) {
-
-            console.error(
-                "Could not read Edge Function error:",
-                readError
-            );
-
+        } catch (e) {
+            // Continue to the standard error message.
         }
     }
 
-    return message;
+    return error?.message || "Login failed. Please try again.";
 }
 
 
-// =============================================
-// STUDENT LOGIN — MATRIC NUMBER + ACCESS CODE
-// =============================================
+/* =========================================
+   SHARED STUDENT LOGIN HANDLER
+========================================= */
 
-export async function studentLogin(matricNo, accessCode) {
-
-    try {
-
-        const { data, error } = await supabase.functions.invoke(
-            "student-login-",
-            {
-                body: {
-                    matric_no: matricNo.trim(),
-                    access_code: accessCode.trim()
-                }
-            }
-        );
-
-        if (error) {
-
-            const actualError = await getFunctionError(error);
-
-            console.error("Student login function error:", actualError);
-
-            throw new Error(actualError);
+async function completeStudentLogin(loginDetails) {
+    const { data, error } = await supabase.functions.invoke(
+        "student-login-",
+        {
+            body: loginDetails
         }
-
-        if (!data) {
-            throw new Error(
-                "The student-login function returned an empty response."
-            );
-        }
-
-        if (data.success === false || data.error) {
-
-            throw new Error(
-                data.error ||
-                data.message ||
-                "The student login function rejected the request."
-            );
-        }
-
-        const session = data.session || data;
-
-        if (!session.access_token || !session.refresh_token) {
-
-            console.error(
-                "Student login response is missing session tokens:",
-                data
-            );
-
-            throw new Error(
-                "Login response did not contain a valid student session."
-            );
-        }
-
-        const { error: sessionError } =
-            await supabase.auth.setSession({
-                access_token: session.access_token,
-                refresh_token: session.refresh_token
-            });
-
-        if (sessionError) {
-            throw new Error(
-                "Session creation failed: " + sessionError.message
-            );
-        }
-
-        const profile = await getCurrentProfile();
-
-        if (!profile) {
-
-            await supabase.auth.signOut();
-
-            throw new Error(
-                "Login succeeded, but the student profile could not be loaded."
-            );
-        }
-
-        if (profile.role !== "student") {
-
-            await supabase.auth.signOut();
-
-            throw new Error(
-                "This account is not registered as a student account."
-            );
-        }
-
-        if (profile.approval_status !== "approved") {
-
-            await supabase.auth.signOut();
-
-            throw new Error(
-                "Your student account has not been approved."
-            );
-        }
-
-        return profile;
-
-    } catch (error) {
-
-        console.error("Student login failed:", error);
-
-        throw error;
-    }
-}
-
-
-// =============================================
-// INVITED STUDENT LOGIN — EMAIL + PASSWORD
-// =============================================
-
-export async function studentEmailLogin(email, password) {
-
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (!cleanEmail || !password) {
-        throw new Error(
-            "Enter your email address and password."
-        );
-    }
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password
-    });
+    );
 
     if (error) {
-        throw new Error(error.message);
+        throw new Error(await getFunctionError(error));
     }
 
-    if (!data.user) {
-
-        await supabase.auth.signOut();
-
+    if (!data || !data.success || !data.session) {
         throw new Error(
-            "Authentication failed. Please try again."
+            data?.error || "Login failed. Please check your credentials."
+        );
+    }
+
+    const { error: sessionError } = await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+    });
+
+    if (sessionError) {
+        await supabase.auth.signOut();
+        throw new Error(
+            "Your login session could not be created. Please try again."
         );
     }
 
     const profile = await getCurrentProfile();
 
-    if (!profile) {
-
+    if (
+        !profile ||
+        profile.role !== "student" ||
+        profile.approval_status !== "approved" ||
+        (data.student?.id && profile.id !== data.student.id)
+    ) {
         await supabase.auth.signOut();
 
         throw new Error(
-            "Your account exists, but your student profile could not be loaded. Contact the PUB250 administrator."
-        );
-    }
-
-    if (profile.role !== "student") {
-
-        await supabase.auth.signOut();
-
-        throw new Error(
-            "This login method is only for student accounts."
-        );
-    }
-
-    if (profile.approval_status !== "approved") {
-
-        await supabase.auth.signOut();
-
-        throw new Error(
-            "Your student account is not approved. Contact the PUB250 administrator."
+            "This account is not an approved student account."
         );
     }
 
@@ -251,69 +115,75 @@ export async function studentEmailLogin(email, password) {
 }
 
 
-// =============================================
-// ADMINISTRATOR LOGIN — EMAIL + PASSWORD
-// =============================================
+/* =========================================
+   STUDENT LOGIN — MATRIC NUMBER + ACCESS CODE
 
-export async function adminLogin(email, password) {
+   For students who have not received invitations.
+========================================= */
+
+export async function studentLogin(matricNo, accessCode) {
+    const matric = String(matricNo || "").trim().toUpperCase();
+    const code = String(accessCode || "").trim();
+
+    if (!matric || !code) {
+        throw new Error("Enter your matriculation number and access code.");
+    }
+
+    return await completeStudentLogin({
+        matric_no: matric,
+        access_code: code
+    });
+}
+
+
+/* =========================================
+   STUDENT LOGIN — MATRIC NUMBER + PASSWORD
+
+   For students who received invitations and
+   created their own passwords.
+========================================= */
+
+export async function studentPasswordLogin(matricNo, password) {
+    const matric = String(matricNo || "").trim().toUpperCase();
+    const studentPassword = String(password || "");
+
+    if (!matric || !studentPassword) {
+        throw new Error("Enter your matriculation number and password.");
+    }
+
+    if (studentPassword.length < 8) {
+        throw new Error("Your password must contain at least 8 characters.");
+    }
+
+    return await completeStudentLogin({
+        matric_no: matric,
+        password: studentPassword
+    });
+}
+
+
+/* =========================================
+   STUDENT LOGIN — EMAIL + PASSWORD
+
+   Retained for compatibility with the
+   existing login screen until it is updated.
+========================================= */
+
+export async function studentEmailLogin(email, password) {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+
+    if (!normalizedEmail || !password) {
+        throw new Error("Enter your email address and password.");
+    }
 
     const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: normalizedEmail,
         password
     });
 
     if (error) {
-        throw new Error(error.message);
+        throw new Error(error.message || "Student login failed.");
     }
-
-    const profile = await getCurrentProfile();
-
-    if (!profile) {
-
-        await supabase.auth.signOut();
-
-        throw new Error(
-            "Unable to load your administrator profile."
-        );
-    }
-
-    const allowedRoles = [
-        "super_admin",
-        "course_rep",
-        "assistant_course_rep"
-    ];
-
-    if (!allowedRoles.includes(profile.role)) {
-
-        await supabase.auth.signOut();
-
-        throw new Error(
-            "This account does not have administrator access."
-        );
-    }
-
-    if (profile.approval_status !== "approved") {
-
-        await supabase.auth.signOut();
-
-        throw new Error(
-            "Your administrator account is not approved."
-        );
-    }
-
-    return {
-        success: true,
-        profile,
-        user: data.user
-    };
-}
-
-
-// =============================================
-// PROTECT STUDENT-ONLY PAGES
-// =============================================
-
-export async function requireStudent() {
 
     const profile = await getCurrentProfile();
 
@@ -322,23 +192,36 @@ export async function requireStudent() {
         profile.role !== "student" ||
         profile.approval_status !== "approved"
     ) {
-
         await supabase.auth.signOut();
 
-        window.location.href = "login.html";
-
-        return null;
+        throw new Error(
+            "This account is not an approved student account."
+        );
     }
 
     return profile;
 }
 
 
-// =============================================
-// PROTECT ADMINISTRATOR PAGES
-// =============================================
+/* =========================================
+   ADMINISTRATOR LOGIN
+========================================= */
 
-export async function requireAdmin() {
+export async function adminLogin(email, password) {
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+
+    if (!normalizedEmail || !password) {
+        throw new Error("Enter your email address and password.");
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password
+    });
+
+    if (error) {
+        throw new Error(error.message || "Administrator login failed.");
+    }
 
     const profile = await getCurrentProfile();
 
@@ -353,11 +236,31 @@ export async function requireAdmin() {
         !allowedRoles.includes(profile.role) ||
         profile.approval_status !== "approved"
     ) {
-
         await supabase.auth.signOut();
 
-        window.location.href = "admin.html";
+        throw new Error(
+            "You do not have permission to access the administrator portal."
+        );
+    }
 
+    return profile;
+}
+
+
+/* =========================================
+   REQUIRE STUDENT ACCESS
+========================================= */
+
+export async function requireStudent() {
+    const profile = await getCurrentProfile();
+
+    if (
+        !profile ||
+        profile.role !== "student" ||
+        profile.approval_status !== "approved"
+    ) {
+        await supabase.auth.signOut();
+        window.location.href = "login.html";
         return null;
     }
 
@@ -365,17 +268,39 @@ export async function requireAdmin() {
 }
 
 
-// =============================================
-// SIGN OUT
-// =============================================
+/* =========================================
+   REQUIRE ADMINISTRATOR ACCESS
+========================================= */
 
-export async function logout() {
+export async function requireAdmin() {
+    const profile = await getCurrentProfile();
 
-    const { error } = await supabase.auth.signOut();
+    const allowedRoles = [
+        "super_admin",
+        "course_rep",
+        "assistant_course_rep"
+    ];
 
-    if (error) {
-        throw new Error(error.message);
+    if (
+        !profile ||
+        !allowedRoles.includes(profile.role) ||
+        profile.approval_status !== "approved"
+    ) {
+        await supabase.auth.signOut();
+        window.location.href = "admin.html";
+        return null;
     }
 
+    return profile;
+}
+
+
+/* =========================================
+   LOGOUT
+========================================= */
+
+export async function logout() {
+    await supabase.auth.signOut();
     window.location.href = "index.html";
 }
+    
