@@ -68,7 +68,7 @@ async function getFunctionError(error) {
 
 async function completeStudentLogin(loginDetails) {
     const { data, error } = await supabase.functions.invoke(
-        "student-login-",
+        "student-login",
         {
             body: loginDetails
         }
