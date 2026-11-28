@@ -35,6 +35,7 @@
             <!-- LOGIN METHOD SWITCHER -->
 
             <div class="form-group">
+
                 <label>Choose your login method</label>
 
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -50,22 +51,24 @@
 
                     <button
                         type="button"
-                        id="emailModeButton"
+                        id="passwordModeButton"
                         class="auth-submit"
                         style="flex:1; padding:12px; background:#e8edf5; color:#101E35;"
                     >
-                        Email + Password
+                        Matric + Password
                     </button>
 
                 </div>
+
             </div>
 
 
-            <!-- EXISTING STUDENT LOGIN -->
+            <!-- UNINVITED STUDENT LOGIN -->
 
             <form id="matricLoginForm">
 
                 <div class="form-group">
+
                     <label for="matricNo">
                         Matriculation Number
                     </label>
@@ -78,6 +81,7 @@
                         autocomplete="username"
                         required
                     >
+
                 </div>
 
                 <div class="form-group">
@@ -135,19 +139,19 @@
 
             <!-- INVITED STUDENT LOGIN -->
 
-            <form id="emailLoginForm" style="display:none;">
+            <form id="passwordLoginForm" style="display:none;">
 
                 <div class="form-group">
 
-                    <label for="studentEmail">
-                        Email Address
+                    <label for="passwordMatricNo">
+                        Matriculation Number
                     </label>
 
                     <input
-                        type="email"
-                        id="studentEmail"
-                        name="email"
-                        placeholder="Enter your invited email address"
+                        type="text"
+                        id="passwordMatricNo"
+                        name="matric_no"
+                        placeholder="Enter your matric number"
                         autocomplete="username"
                         required
                         disabled
@@ -167,7 +171,7 @@
                             type="password"
                             id="studentPassword"
                             name="password"
-                            placeholder="Enter your password"
+                            placeholder="Enter your saved password"
                             autocomplete="current-password"
                             required
                             disabled
@@ -184,23 +188,23 @@
                     </div>
 
                     <small class="field-hint">
-                        Use the email address and password you registered through your PUB250 invitation.
+                        Use the password you created through your PUB250 invitation.
                     </small>
 
                 </div>
 
                 <div
-                    id="emailLoginMessage"
+                    id="passwordLoginMessage"
                     class="auth-message"
                     role="alert"
                 ></div>
 
                 <button
                     type="submit"
-                    id="emailLoginButton"
+                    id="passwordLoginButton"
                     class="auth-submit"
                 >
-                    <span id="emailLoginButtonText">
+                    <span id="passwordLoginButtonText">
                         Sign In
                     </span>
                 </button>
@@ -250,7 +254,7 @@
 
         import {
             studentLogin,
-            studentEmailLogin
+            studentPasswordLogin
         } from "./js/auth.js";
 
 
@@ -261,14 +265,26 @@
         const matricForm =
             document.getElementById("matricLoginForm");
 
-        const emailForm =
-            document.getElementById("emailLoginForm");
+        const passwordForm =
+            document.getElementById("passwordLoginForm");
 
         const matricModeButton =
             document.getElementById("matricModeButton");
 
-        const emailModeButton =
-            document.getElementById("emailModeButton");
+        const passwordModeButton =
+            document.getElementById("passwordModeButton");
+
+        const matricNo =
+            document.getElementById("matricNo");
+
+        const accessCode =
+            document.getElementById("accessCode");
+
+        const passwordMatricNo =
+            document.getElementById("passwordMatricNo");
+
+        const studentPassword =
+            document.getElementById("studentPassword");
 
 
         // =====================================
@@ -277,90 +293,82 @@
 
         function setLoginMode(mode) {
 
-            const useEmail = mode === "email";
+            const usePassword = mode === "password";
 
             matricForm.style.display =
-                useEmail ? "none" : "block";
+                usePassword ? "none" : "block";
 
-            emailForm.style.display =
-                useEmail ? "block" : "none";
+            passwordForm.style.display =
+                usePassword ? "block" : "none";
 
-            document.getElementById("matricNo").disabled =
-                useEmail;
+            matricNo.disabled = usePassword;
+            accessCode.disabled = usePassword;
 
-            document.getElementById("accessCode").disabled =
-                useEmail;
-
-            document.getElementById("studentEmail").disabled =
-                !useEmail;
-
-            document.getElementById("studentPassword").disabled =
-                !useEmail;
+            passwordMatricNo.disabled = !usePassword;
+            studentPassword.disabled = !usePassword;
 
             matricModeButton.style.background =
-                useEmail ? "#e8edf5" : "#101E35";
+                usePassword ? "#e8edf5" : "#101E35";
 
             matricModeButton.style.color =
-                useEmail ? "#101E35" : "#ffffff";
+                usePassword ? "#101E35" : "#ffffff";
 
-            emailModeButton.style.background =
-                useEmail ? "#101E35" : "#e8edf5";
+            passwordModeButton.style.background =
+                usePassword ? "#101E35" : "#e8edf5";
 
-            emailModeButton.style.color =
-                useEmail ? "#ffffff" : "#101E35";
+            passwordModeButton.style.color =
+                usePassword ? "#ffffff" : "#101E35";
         }
 
         matricModeButton.addEventListener("click", () => {
             setLoginMode("matric");
         });
 
-        emailModeButton.addEventListener("click", () => {
-            setLoginMode("email");
+        passwordModeButton.addEventListener("click", () => {
+            setLoginMode("password");
         });
 
 
         // =====================================
-        // SHOW / HIDE PASSWORDS
+        // SHOW / HIDE ACCESS CODE
         // =====================================
 
-        const codeInput =
-            document.getElementById("accessCode");
+        document.getElementById("toggleCode")
+            .addEventListener("click", () => {
 
-        const toggleCode =
-            document.getElementById("toggleCode");
+                const toggle =
+                    document.getElementById("toggleCode");
 
-        toggleCode.addEventListener("click", () => {
+                const hidden = accessCode.type === "password";
 
-            const hidden = codeInput.type === "password";
+                accessCode.type = hidden ? "text" : "password";
 
-            codeInput.type = hidden ? "text" : "password";
-
-            toggleCode.textContent =
-                hidden ? "Hide" : "Show";
-        });
-
-
-        const studentPassword =
-            document.getElementById("studentPassword");
-
-        const toggleStudentPassword =
-            document.getElementById("toggleStudentPassword");
-
-        toggleStudentPassword.addEventListener("click", () => {
-
-            const hidden =
-                studentPassword.type === "password";
-
-            studentPassword.type =
-                hidden ? "text" : "password";
-
-            toggleStudentPassword.textContent =
-                hidden ? "Hide" : "Show";
-        });
+                toggle.textContent = hidden ? "Hide" : "Show";
+            });
 
 
         // =====================================
-        // EXISTING MATRIC NUMBER LOGIN
+        // SHOW / HIDE STUDENT PASSWORD
+        // =====================================
+
+        document.getElementById("toggleStudentPassword")
+            .addEventListener("click", () => {
+
+                const toggle =
+                    document.getElementById("toggleStudentPassword");
+
+                const hidden =
+                    studentPassword.type === "password";
+
+                studentPassword.type =
+                    hidden ? "text" : "password";
+
+                toggle.textContent = hidden ? "Hide" : "Show";
+            });
+
+
+        // =====================================
+        // MATRIC NUMBER + ACCESS CODE LOGIN
         // =====================================
 
         matricForm.addEventListener("submit", async (event) => {
@@ -385,8 +393,8 @@
             try {
 
                 const profile = await studentLogin(
-                    document.getElementById("matricNo").value,
-                    codeInput.value
+                    matricNo.value,
+                    accessCode.value
                 );
 
                 message.textContent =
@@ -395,14 +403,14 @@
                 message.className =
                     "auth-message success";
 
-                buttonText.textContent =
-                    "Login successful";
+                buttonText.textContent = "Login successful";
 
                 window.location.href = "student.html";
 
             } catch (error) {
 
-                message.textContent = error.message;
+                message.textContent =
+                    error.message || "Login failed.";
 
                 message.className =
                     "auth-message error";
@@ -415,21 +423,21 @@
 
 
         // =====================================
-        // INVITED STUDENT EMAIL LOGIN
+        // MATRIC NUMBER + PASSWORD LOGIN
         // =====================================
 
-        emailForm.addEventListener("submit", async (event) => {
+        passwordForm.addEventListener("submit", async (event) => {
 
             event.preventDefault();
 
             const message =
-                document.getElementById("emailLoginMessage");
+                document.getElementById("passwordLoginMessage");
 
             const button =
-                document.getElementById("emailLoginButton");
+                document.getElementById("passwordLoginButton");
 
             const buttonText =
-                document.getElementById("emailLoginButtonText");
+                document.getElementById("passwordLoginButtonText");
 
             message.textContent = "";
             message.className = "auth-message";
@@ -439,8 +447,8 @@
 
             try {
 
-                const profile = await studentEmailLogin(
-                    document.getElementById("studentEmail").value,
+                const profile = await studentPasswordLogin(
+                    passwordMatricNo.value,
                     studentPassword.value
                 );
 
@@ -450,14 +458,14 @@
                 message.className =
                     "auth-message success";
 
-                buttonText.textContent =
-                    "Login successful";
+                buttonText.textContent = "Login successful";
 
                 window.location.href = "student.html";
 
             } catch (error) {
 
-                message.textContent = error.message;
+                message.textContent =
+                    error.message || "Login failed.";
 
                 message.className =
                     "auth-message error";
@@ -469,10 +477,14 @@
         });
 
 
-        // Default login method
+        // =====================================
+        // DEFAULT LOGIN METHOD
+        // =====================================
+
         setLoginMode("matric");
 
     </script>
 
 </body>
-</html>
+                     </html>
+    
