@@ -1,0 +1,478 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101E35">
+
+    <title>Student Login | PUB250</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <a href="index.html" class="auth-brand">
+            <span class="auth-brand-icon">P</span>
+            <span>
+                <strong>PUB250</strong>
+                <small>PUBLIC ADMINISTRATION</small>
+            </span>
+        </a>
+
+        <section class="auth-card">
+
+            <div class="auth-heading">
+                <span class="auth-eyebrow">STUDENT PORTAL</span>
+                <h1>Welcome back</h1>
+                <p>Sign in to access your academic resources.</p>
+            </div>
+
+            <!-- LOGIN METHOD SWITCHER -->
+
+            <div class="form-group">
+                <label>Choose your login method</label>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+
+                    <button
+                        type="button"
+                        id="matricModeButton"
+                        class="auth-submit"
+                        style="flex:1; padding:12px;"
+                    >
+                        Matric + Code
+                    </button>
+
+                    <button
+                        type="button"
+                        id="emailModeButton"
+                        class="auth-submit"
+                        style="flex:1; padding:12px; background:#e8edf5; color:#101E35;"
+                    >
+                        Email + Password
+                    </button>
+
+                </div>
+            </div>
+
+
+            <!-- EXISTING STUDENT LOGIN -->
+
+            <form id="matricLoginForm">
+
+                <div class="form-group">
+                    <label for="matricNo">
+                        Matriculation Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="matricNo"
+                        name="matric_no"
+                        placeholder="Enter your matric number"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+
+                    <label for="accessCode">
+                        Student Access Code
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="accessCode"
+                            name="access_code"
+                            placeholder="XXXX-XXXX-XXXX"
+                            autocomplete="off"
+                            maxlength="14"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="toggleCode"
+                            class="password-toggle"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                    <small class="field-hint">
+                        Enter the access code sent to you by your administrator.
+                    </small>
+
+                </div>
+
+                <div
+                    id="matricLoginMessage"
+                    class="auth-message"
+                    role="alert"
+                ></div>
+
+                <button
+                    type="submit"
+                    id="matricLoginButton"
+                    class="auth-submit"
+                >
+                    <span id="matricLoginButtonText">
+                        Sign In
+                    </span>
+                </button>
+
+            </form>
+
+
+            <!-- INVITED STUDENT LOGIN -->
+
+            <form id="emailLoginForm" style="display:none;">
+
+                <div class="form-group">
+
+                    <label for="studentEmail">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="studentEmail"
+                        name="email"
+                        placeholder="Enter your invited email address"
+                        autocomplete="username"
+                        required
+                        disabled
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="studentPassword">
+                        Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="studentPassword"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                            disabled
+                        >
+
+                        <button
+                            type="button"
+                            id="toggleStudentPassword"
+                            class="password-toggle"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                    <small class="field-hint">
+                        Use the email address and password you registered through your PUB250 invitation.
+                    </small>
+
+                </div>
+
+                <div
+                    id="emailLoginMessage"
+                    class="auth-message"
+                    role="alert"
+                ></div>
+
+                <button
+                    type="submit"
+                    id="emailLoginButton"
+                    class="auth-submit"
+                >
+                    <span id="emailLoginButtonText">
+                        Sign In
+                    </span>
+                </button>
+
+            </form>
+
+
+            <div class="auth-divider">
+                <span></span>
+                <small>NEW TO PUB250?</small>
+                <span></span>
+            </div>
+
+            <a href="register.html" class="auth-register-link">
+                Request Student Access
+            </a>
+
+        </section>
+
+
+        <footer class="creator-footer auth-creator-footer">
+
+            <div class="creator-footer-brand">
+                <span class="creator-footer-line"></span>
+                <span>PUB250</span>
+                <span class="creator-footer-line"></span>
+            </div>
+
+            <p class="creator-footer-label">
+                DESIGNED &amp; DEVELOPED BY
+            </p>
+
+            <p class="creator-footer-name">
+                Celebrity Celeb <span>✝️</span>
+            </p>
+
+            <p class="creator-footer-copyright">
+                © 2026 PUB250. All rights reserved.
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <script type="module">
+
+        import {
+            studentLogin,
+            studentEmailLogin
+        } from "./js/auth.js";
+
+
+        // =====================================
+        // ELEMENTS
+        // =====================================
+
+        const matricForm =
+            document.getElementById("matricLoginForm");
+
+        const emailForm =
+            document.getElementById("emailLoginForm");
+
+        const matricModeButton =
+            document.getElementById("matricModeButton");
+
+        const emailModeButton =
+            document.getElementById("emailModeButton");
+
+
+        // =====================================
+        // SWITCH LOGIN METHODS
+        // =====================================
+
+        function setLoginMode(mode) {
+
+            const useEmail = mode === "email";
+
+            matricForm.style.display =
+                useEmail ? "none" : "block";
+
+            emailForm.style.display =
+                useEmail ? "block" : "none";
+
+            document.getElementById("matricNo").disabled =
+                useEmail;
+
+            document.getElementById("accessCode").disabled =
+                useEmail;
+
+            document.getElementById("studentEmail").disabled =
+                !useEmail;
+
+            document.getElementById("studentPassword").disabled =
+                !useEmail;
+
+            matricModeButton.style.background =
+                useEmail ? "#e8edf5" : "#101E35";
+
+            matricModeButton.style.color =
+                useEmail ? "#101E35" : "#ffffff";
+
+            emailModeButton.style.background =
+                useEmail ? "#101E35" : "#e8edf5";
+
+            emailModeButton.style.color =
+                useEmail ? "#ffffff" : "#101E35";
+        }
+
+        matricModeButton.addEventListener("click", () => {
+            setLoginMode("matric");
+        });
+
+        emailModeButton.addEventListener("click", () => {
+            setLoginMode("email");
+        });
+
+
+        // =====================================
+        // SHOW / HIDE PASSWORDS
+        // =====================================
+
+        const codeInput =
+            document.getElementById("accessCode");
+
+        const toggleCode =
+            document.getElementById("toggleCode");
+
+        toggleCode.addEventListener("click", () => {
+
+            const hidden = codeInput.type === "password";
+
+            codeInput.type = hidden ? "text" : "password";
+
+            toggleCode.textContent =
+                hidden ? "Hide" : "Show";
+        });
+
+
+        const studentPassword =
+            document.getElementById("studentPassword");
+
+        const toggleStudentPassword =
+            document.getElementById("toggleStudentPassword");
+
+        toggleStudentPassword.addEventListener("click", () => {
+
+            const hidden =
+                studentPassword.type === "password";
+
+            studentPassword.type =
+                hidden ? "text" : "password";
+
+            toggleStudentPassword.textContent =
+                hidden ? "Hide" : "Show";
+        });
+
+
+        // =====================================
+        // EXISTING MATRIC NUMBER LOGIN
+        // =====================================
+
+        matricForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const message =
+                document.getElementById("matricLoginMessage");
+
+            const button =
+                document.getElementById("matricLoginButton");
+
+            const buttonText =
+                document.getElementById("matricLoginButtonText");
+
+            message.textContent = "";
+            message.className = "auth-message";
+
+            button.disabled = true;
+            buttonText.textContent = "Signing in...";
+
+            try {
+
+                const profile = await studentLogin(
+                    document.getElementById("matricNo").value,
+                    codeInput.value
+                );
+
+                message.textContent =
+                    `Welcome, ${profile.full_name}.`;
+
+                message.className =
+                    "auth-message success";
+
+                buttonText.textContent =
+                    "Login successful";
+
+                window.location.href = "student.html";
+
+            } catch (error) {
+
+                message.textContent = error.message;
+
+                message.className =
+                    "auth-message error";
+
+                button.disabled = false;
+                buttonText.textContent = "Sign In";
+            }
+
+        });
+
+
+        // =====================================
+        // INVITED STUDENT EMAIL LOGIN
+        // =====================================
+
+        emailForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const message =
+                document.getElementById("emailLoginMessage");
+
+            const button =
+                document.getElementById("emailLoginButton");
+
+            const buttonText =
+                document.getElementById("emailLoginButtonText");
+
+            message.textContent = "";
+            message.className = "auth-message";
+
+            button.disabled = true;
+            buttonText.textContent = "Signing in...";
+
+            try {
+
+                const profile = await studentEmailLogin(
+                    document.getElementById("studentEmail").value,
+                    studentPassword.value
+                );
+
+                message.textContent =
+                    `Welcome, ${profile.full_name}.`;
+
+                message.className =
+                    "auth-message success";
+
+                buttonText.textContent =
+                    "Login successful";
+
+                window.location.href = "student.html";
+
+            } catch (error) {
+
+                message.textContent = error.message;
+
+                message.className =
+                    "auth-message error";
+
+                button.disabled = false;
+                buttonText.textContent = "Sign In";
+            }
+
+        });
+
+
+        // Default login method
+        setLoginMode("matric");
+
+    </script>
+
+</body>
+</html>
