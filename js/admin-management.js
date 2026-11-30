@@ -13,7 +13,7 @@ export async function loadAdminManagement(container) {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
 
     if (userError || !user) {
-        container.innerHTML = `<div class="management-message error"><p>Your login session could not be verified.</p></div>`;
+        container.innerHTML = `<div class="management-message error"><p>Please sign in again.</p></div>`;
         return;
     }
 
@@ -23,13 +23,9 @@ export async function loadAdminManagement(container) {
         .eq("id", user.id)
         .single();
 
-    if (
-        profileError ||
-        !profile ||
-        !["super_admin", "course_rep", "assistant_course_rep"].includes(profile.role) ||
-        profile.approval_status !== "approved"
-    ) {
-        container.innerHTML = `<div class="management-message error"><p>You are not authorised to manage accounts.</p></div>`;
+    if (profileError || !profile || profile.approval_status !== "approved" ||
+        !["super_admin", "course_rep", "assistant_course_rep"].includes(profile.role)) {
+        container.innerHTML = `<div class="management-message error"><p>You do not have permission to manage accounts.</p></div>`;
         return;
     }
 
@@ -46,7 +42,7 @@ export async function loadAdminManagement(container) {
                 </div>
 
                 <button id="createAccountButton" class="create-account-button">
-                    + Create New Account
+                    ${isSuperAdmin ? "+ Create New Account" : "+ Invite Student"}
                 </button>
             </div>
 
@@ -77,7 +73,7 @@ export async function loadAdminManagement(container) {
                 >
 
                 <select id="accountRoleFilter">
-                    <option value="all">All Roles</option>
+                    <option value="all">${isSuperAdmin ? "All Roles" : "Students"}</option>
                     ${isSuperAdmin ? `
                         <option value="super_admin">Super Administrator</option>
                         <option value="course_rep">Course Representative</option>
@@ -113,6 +109,11 @@ export async function loadAdminManagement(container) {
 
     document.getElementById("accountStatusFilter")
         .addEventListener("change", renderAccounts);
+
+    if (!isSuperAdmin) {
+        document.querySelector(".admin-management .section-heading p").textContent =
+            "View and manage student accounts.";
+    }
 
     await fetchAccounts();
 }
@@ -260,6 +261,8 @@ function renderAccounts() {
     const statusFilter = document.getElementById("accountStatusFilter").value;
 
     const filteredAccounts = allAccounts.filter(account => {
+        if (currentAdminRole !== "super_admin" && account.role !== "student") return false;
+
         const searchableText = [
             account.full_name,
             account.email,
@@ -369,7 +372,7 @@ function renderAccounts() {
 function getRoleName(role) {
     const roles = {
         super_admin: "Super Administrator",
-        course_rep: "Course Representative",
+               course_rep: "Course Representative",
         assistant_course_rep: "Assistant Course Representative",
         student: "Student"
     };
@@ -426,15 +429,17 @@ function formatDate(date) {
 ========================================= */
 
 function showAccountDetails(account) {
-    document.getElementById("accountDetailsModal")?.remove();
-
-    const isSuperAdmin = account.role === "super_admin";
-    const isRepresentative = ["course_rep", "assistant_course_rep"].includes(currentAdminRole);
-
-    if (isRepresentative && account.role !== "student") {
+    if (currentAdminRole !== "super_admin" && account.role !== "student") {
         alert("Representatives can only manage student accounts.");
         return;
     }
+
+    document.getElementById("accountDetailsModal")?.remove();
+
+    const isProtectedSuperAdmin = account.role === "super_admin";
+    const canRevoke = currentAdminRole === "super_admin";
+    const canManageTarget = !isProtectedSuperAdmin &&
+        (currentAdminRole === "super_admin" || account.role === "student");
 
     const modal = document.createElement("div");
 
@@ -443,7 +448,7 @@ function showAccountDetails(account) {
 
     let actionButtons = "";
 
-    if (!isSuperAdmin) {
+    if (canManageTarget) {
         actionButtons = `
             <div class="account-management-actions">
 
@@ -479,7 +484,7 @@ function showAccountDetails(account) {
                     : ""
                 }
 
-                ${currentAdminRole === "super_admin" ? `
+                ${canRevoke ? `
                     <button
                         type="button"
                         id="revokeAccountButton"
@@ -494,7 +499,7 @@ function showAccountDetails(account) {
     } else {
         actionButtons = `
             <div class="management-message">
-                <p>The Super Administrator account is protected from account-management actions.</p>
+                <p>${isProtectedSuperAdmin ? "The Super Administrator account is protected from account-management actions." : "This account cannot be managed by your role."}</p>
             </div>
         `;
     }
@@ -551,45 +556,6 @@ function showAccountDetails(account) {
                 </div>
 
                 <div class="account-detail-row">
-                    <span>Registered</span>
-                    <strong>${escapeHTML(formatDate(account.created_at))}</strong>
-                </div>
-
-                ${actionButtons}
-
-            </div>
-        </div>
-    `;
-
-    document.body.appendChild(modal);
-
-    document.getElementById("closeAccountModal")
-        .addEventListener("click", () => modal.remove());
-
-    modal.addEventListener("click", event => {
-        if (event.target === modal) modal.remove();
-    });
-
-    document.getElementById("editAccountButton")
-        ?.addEventListener("click", () => showEditAccountForm(account));
-
-    document.getElementById("suspendAccountButton")
-        ?.addEventListener("click", () => suspendAccount(account));
-
-    document.getElementById("reactivateAccountButton")
-        ?.addEventListener("click", () => reactivateAccount(account));
-
-    document.getElementById("revokeAccountButton")
-        ?.addEventListener("click", () => revokeAccount(account));
-}
-                </div>
-
-                <div class="account-detail-row">
-                    <span>Invitation Status</span>
-                    <strong>${escapeHTML(getInvitationName(account.invitation_status))}</strong>
-                </div>
-
-                <div class="account-detail-row">
                     <span>Account Created</span>
                     <strong>${escapeHTML(formatDate(account.created_at))}</strong>
                 </div>
@@ -629,18 +595,17 @@ function showAccountDetails(account) {
     document.getElementById("revokeAccountButton")
         ?.addEventListener("click", () => revokeAccount(account));
 }
+
 /* =========================================
    EDIT ACCOUNT FORM
 ========================================= */
 
 function showEditAccountForm(account) {
-    if (
-        currentAdminRole !== "super_admin" &&
-        account.role !== "student"
-    ) {
+    if (currentAdminRole !== "super_admin" && account.role !== "student") {
         alert("Representatives can only edit student accounts.");
         return;
     }
+    if (account.role === "super_admin") return;
 
     document.getElementById("accountDetailsModal")?.remove();
     document.getElementById("editAccountModal")?.remove();
@@ -765,14 +730,6 @@ function showEditAccountForm(account) {
 async function saveAccountChanges(event, account) {
     event.preventDefault();
 
-    if (
-        currentAdminRole !== "super_admin" &&
-        account.role !== "student"
-    ) {
-        alert("You are not authorised to edit this account.");
-        return;
-    }
-
     const button = document.getElementById("saveAccountChanges");
     const message = document.getElementById("editAccountMessage");
 
@@ -790,7 +747,7 @@ async function saveAccountChanges(event, account) {
         : null;
 
     if (!fullName || !email || !phone) {
-        message.textContent = "Complete all required fields.";
+               message.textContent = "Complete all required fields.";
         return;
     }
 
@@ -835,13 +792,11 @@ async function saveAccountChanges(event, account) {
 ========================================= */
 
 async function suspendAccount(account) {
-    if (
-        currentAdminRole !== "super_admin" &&
-        account.role !== "student"
-    ) {
+    if (currentAdminRole !== "super_admin" && account.role !== "student") {
         alert("Representatives can only suspend student accounts.");
         return;
     }
+    if (account.role === "super_admin") return;
 
     const confirmed = confirm(
         `Suspend ${account.full_name}?\n\nThis will block the account from accessing PUB250. Their records will not be deleted.`
@@ -861,13 +816,11 @@ async function suspendAccount(account) {
 ========================================= */
 
 async function reactivateAccount(account) {
-    if (
-        currentAdminRole !== "super_admin" &&
-        account.role !== "student"
-    ) {
+    if (currentAdminRole !== "super_admin" && account.role !== "student") {
         alert("Representatives can only reactivate student accounts.");
         return;
     }
+    if (account.role === "super_admin") return;
 
     const confirmed = confirm(
         `Reactivate ${account.full_name}?\n\nThis will restore the account's access if it has not been permanently revoked.`
@@ -891,11 +844,7 @@ async function revokeAccount(account) {
         alert("Only the Super Administrator can revoke account access.");
         return;
     }
-
-    if (account.role === "super_admin") {
-        alert("The Super Administrator account is protected.");
-        return;
-    }
+    if (account.role === "super_admin") return;
 
     const confirmed = confirm(
         `PERMANENT ACCESS REVOCATION\n\nYou are about to revoke access for:\n${account.full_name}\n\nThis is different from ordinary suspension. The account and academic records will be retained, but access will be blocked.\n\nContinue?`
@@ -921,14 +870,6 @@ async function revokeAccount(account) {
 ========================================= */
 
 async function performAccountAction(account, action, successMessage) {
-    if (
-        currentAdminRole !== "super_admin" &&
-        account.role !== "student"
-    ) {
-        alert("Representatives can only manage student accounts.");
-        return;
-    }
-
     try {
         await callManagementAction({
             action,
@@ -958,6 +899,11 @@ async function performAccountAction(account, action, successMessage) {
 ========================================= */
 
 function showCreateAccountForm() {
+    if (!["super_admin", "course_rep", "assistant_course_rep"].includes(currentAdminRole)) {
+        alert("You do not have permission to create accounts.");
+        return;
+    }
+
     document.getElementById("createAccountModal")?.remove();
 
     const modal = document.createElement("div");
@@ -970,8 +916,8 @@ function showCreateAccountForm() {
 
             <div class="account-modal-header">
                 <div>
-                    <h2>Create New Account</h2>
-                    <p>${currentAdminRole === "super_admin" ? "Create a student or administrator account." : "Create a student account."}</p>
+                    <h2>${currentAdminRole === "super_admin" ? "Create New Account" : "Invite Student"}</h2>
+                    <p>${currentAdminRole === "super_admin" ? "Create a PUB250 student or administrator account." : "Create a student account invitation."}</p>
                 </div>
 
                 <button id="closeCreateAccount" aria-label="Close">
@@ -988,9 +934,7 @@ function showCreateAccountForm() {
                         <option value="student">Student</option>
                         ${currentAdminRole === "super_admin" ? `
                             <option value="course_rep">Course Representative</option>
-                            <option value="assistant_course_rep">
-                                Assistant Course Representative
-                            </option>
+                            <option value="assistant_course_rep">Assistant Course Representative</option>
                         ` : ""}
                     </select>
                 </div>
@@ -1037,8 +981,7 @@ function showCreateAccountForm() {
                 <div class="create-account-notice">
                     <strong>Account invitation</strong>
                     <p>
-                        The account holder will receive an invitation
-                        to set their own password.
+                        The student will receive an invitation to set their own password.
                     </p>
                 </div>
 
@@ -1104,6 +1047,12 @@ function showCreateAccountForm() {
 async function handleCreateAccount(event) {
     event.preventDefault();
 
+    if (currentAdminRole !== "super_admin" &&
+        !["course_rep", "assistant_course_rep"].includes(currentAdminRole)) {
+        alert("You do not have permission to create accounts.");
+        return;
+    }
+
     const submitButton = document.getElementById("submitCreateAccount");
     const message = document.getElementById("createAccountMessage");
 
@@ -1118,13 +1067,13 @@ async function handleCreateAccount(event) {
 
     const role = document.getElementById("newAccountRole").value;
 
-    if (currentAdminRole !== "super_admin" && role !== "student") {
-        message.textContent = "Representatives can only create student accounts.";
-        return;
-    }
-
     const matricNo = document.getElementById("newAccountMatric")
         .value.trim();
+
+    if (currentAdminRole !== "super_admin" && role !== "student") {
+        message.textContent = "Representatives can only invite student accounts.";
+        return;
+    }
 
     if (!fullName || !email || !role || !phone) {
         message.textContent = "Please complete all required fields.";
@@ -1170,4 +1119,4 @@ async function handleCreateAccount(event) {
         submitButton.disabled = false;
         submitButton.textContent = "Create Account";
     }
-}
+           }
