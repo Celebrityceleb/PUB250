@@ -86,12 +86,18 @@ export async function loadAdminTimetable(container) {
 
         if (profileError) throw profileError;
 
-        if (
-            profile?.role !== "super_admin" ||
-            profile?.approval_status !== "approved"
-        ) {
-            throw new Error("You are not authorised to manage timetables.");
-        }
+        const allowedRoles = [
+    "super_admin",
+    "course_rep",
+    "assistant_course_rep"
+];
+
+if (
+    !allowedRoles.includes(profile?.role) ||
+    profile?.approval_status !== "approved"
+) {
+    throw new Error("You are not authorised to access the timetable.");
+}
 
         await loadTimetableCourses();
 
