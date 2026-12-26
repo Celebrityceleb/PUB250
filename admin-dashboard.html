@@ -320,7 +320,6 @@
 
         adminContent.innerHTML = overviewHTML;
 
-        // Restore the authenticated administrator's name.
         const profile = window.currentAdminProfile;
 
         if (profile) {
@@ -361,7 +360,6 @@
             welcomeName.textContent = name;
             adminAvatar.textContent = name.charAt(0).toUpperCase();
 
-            // Display the correct role.
             const roleLabels = {
                 super_admin: "Super Administrator",
                 course_rep: "Course Representative",
@@ -371,14 +369,24 @@
             adminRole.textContent =
                 roleLabels[profile.role] || "Administrator";
 
-            // Existing restriction retained for Course Rep.
-            if (profile.role === "course_rep") {
+
+            // Representative restrictions:
+            // Admin Management remains available.
+            // Settings remains unavailable.
+
+            const isRepresentative = [
+                "course_rep",
+                "assistant_course_rep"
+            ].includes(profile.role);
+
+            if (isRepresentative) {
 
                 document.querySelectorAll(
-                    '[data-section="admin-management"], [data-section="settings"]'
+                    '[data-section="settings"]'
                 ).forEach(item => item.remove());
 
             }
+
 
             // Load overview statistics after authentication.
             await loadOverviewStats();
@@ -432,7 +440,6 @@
 
                 pageTitle.textContent = button.textContent.trim();
 
-                // Close mobile sidebar after selection.
                 document.getElementById("adminSidebar")
                     .classList.remove("open");
 
@@ -487,14 +494,20 @@
 
                 else if (section === "admin-management") {
 
-                    if (
-                        window.currentAdminProfile?.role !== "super_admin"
-                    ) {
+                    const role = window.currentAdminProfile?.role;
+
+                    const allowedRoles = [
+                        "super_admin",
+                        "course_rep",
+                        "assistant_course_rep"
+                    ];
+
+                    if (!allowedRoles.includes(role)) {
 
                         adminContent.innerHTML = `
                             <div class="management-message error">
                                 <h3>Access Restricted</h3>
-                                <p>Only the Super Administrator can manage accounts.</p>
+                                <p>You do not have permission to access Admin Management.</p>
                             </div>
                         `;
 
