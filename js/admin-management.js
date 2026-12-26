@@ -7,7 +7,7 @@ import { supabase } from "./config.js";
 let allAccounts = [];
 let currentAdminRole = null;
 
-const FUNCTION_NAME = "admin-management";
+const FUNCTION_NAME = "admin-management-";
 
 export async function loadAdminManagement(container) {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
