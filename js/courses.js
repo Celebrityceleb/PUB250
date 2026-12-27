@@ -874,7 +874,23 @@ async function saveChapter(event) {
                 updated_at: new Date().toISOString()
             })
             .eq("id", editingChapterId)
-            .eq("course_id", activeCourse.id);
+            .eq("course_id", activeCourse.id)
+            .select("id");
+
+        if (result.error) {
+            submitButton.disabled = false;
+            notify(getErrorMessage(result.error));
+            return;
+        }
+
+        if (!result.data || result.data.length === 0) {
+            submitButton.disabled = false;
+            notify(
+                "Chapter was not updated. No matching record was changed. Check your permissions."
+            );
+            return;
+        }
+
     } else {
         const nextNumber = chapters.length
             ? Math.max(...chapters.map(item => item.chapter_number)) + 1
@@ -887,12 +903,12 @@ async function saveChapter(event) {
                 chapter_number: nextNumber,
                 chapter_title: title
             });
-    }
 
-    if (result.error) {
-        submitButton.disabled = false;
-        notify(getErrorMessage(result.error));
-        return;
+        if (result.error) {
+            submitButton.disabled = false;
+            notify(getErrorMessage(result.error));
+            return;
+        }
     }
 
     editingChapterId = null;
