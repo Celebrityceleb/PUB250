@@ -1023,30 +1023,37 @@ async function deleteChapter(chapterId) {
     if (!chapter) return;
 
     const confirmed = confirm(
-        `Delete "${chapter.chapter_title}" and all its topics? This cannot be undone.`
+        Delete "${chapter.chapter_title}" and all its topics? This cannot be undone.
     );
 
     if (!confirmed) return;
 
-    const { error } = await supabase
+    const { data, error } = await supabase
         .from("course_chapters")
         .delete()
         .eq("id", chapterId)
-        .eq("course_id", activeCourse.id);
+        .eq("course_id", activeCourse.id)
+        .select("id");
 
     if (error) {
         notify(getErrorMessage(error));
         return;
     }
 
-    notify("Chapter deleted.");
+    if (!data || data.length === 0) {
+        notify(
+            "Chapter was not deleted. No matching record was removed. Check your permissions."
+        );
+        return;
+    }
+
+    notify("Chapter deleted successfully.");
 
     await openChapterManager(
         activeCourse.id,
         dashboardContainer
     );
 }
-
 /* =========================================
    CHAPTER EVENT HANDLERS
 ========================================= */
