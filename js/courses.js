@@ -1027,11 +1027,7 @@ async function deleteChapter(chapterId) {
 );
 
     if (!confirmed) return;
-console.log("CHAPTER DELETE DEBUG:", {
-    chapterId,
-    activeCourseId: activeCourse?.id,
-    chapterCourseId: chapter.course_id
-});
+
     const { data, error } = await supabase
         .from("course_chapters")
         .delete()
