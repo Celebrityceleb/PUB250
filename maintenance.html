@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101E35">
+    <title>Portal Maintenance | PUB250</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #f3f5f9;
+            color: #101E35;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .maintenance-card {
+            width: 100%;
+            max-width: 560px;
+            padding: 42px 34px;
+            text-align: center;
+            background: #fff;
+            border: 1px solid #e5e9f0;
+            border-radius: 18px;
+            box-shadow: 0 18px 55px rgba(16, 30, 53, .09);
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 34px;
+            text-align: left;
+        }
+        .brand-mark {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #101E35;
+            color: #D7B65D;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .brand strong { display: block; font-size: 17px; letter-spacing: 1px; }
+        .brand small { display: block; margin-top: 3px; color: #738096; font-size: 9px; letter-spacing: 1.2px; }
+        .maintenance-icon {
+            width: 76px;
+            height: 76px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 23px;
+            border-radius: 50%;
+            background: #f8f1df;
+            color: #9b7628;
+            font-size: 34px;
+        }
+        .eyebrow {
+            color: #9b7628;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        h1 { margin: 12px 0; font-size: clamp(26px, 6vw, 34px); }
+        #maintenanceMessage {
+            margin: 0 auto;
+            max-width: 430px;
+            color: #667287;
+            font-size: 15px;
+            line-height: 1.75;
+            white-space: pre-wrap;
+        }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 26px;
+            padding: 9px 13px;
+            border-radius: 30px;
+            background: #f2f4f7;
+            color: #596579;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #d5a63c; }
+        .actions { margin-top: 28px; }
+        a {
+            display: inline-block;
+            padding: 13px 23px;
+            border-radius: 9px;
+            background: #101E35;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .footer { margin-top: 35px; color: #8a94a5; font-size: 10px; line-height: 1.8; letter-spacing: .5px; }
+        .footer strong { color: #596579; }
+        @media (max-width: 480px) {
+            .maintenance-card { padding: 34px 22px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="maintenance-card">
+        <div class="brand">
+            <span class="brand-mark">P</span>
+            <span>
+                <strong>PUB250</strong>
+                <small>PUBLIC ADMINISTRATION</small>
+            </span>
+        </div>
+
+        <div class="maintenance-icon" aria-hidden="true">⚙</div>
+        <div class="eyebrow">TEMPORARY SERVICE INTERRUPTION</div>
+        <h1>Portal Maintenance</h1>
+        <p id="maintenanceMessage">The portal is temporarily unavailable for maintenance. Please check back later.</p>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            Maintenance in progress
+        </div>
+
+        <div class="actions">
+            <a href="login.html">Return to Student Login</a>
+        </div>
+
+        <div class="footer">
+            DESIGNED &amp; DEVELOPED BY<br>
+            <strong>Celebrity Celeb ✝️</strong><br>
+            © 2026 PUB250. All rights reserved.
+        </div>
+    </main>
+
+    <script type="module">
+        import { supabase } from "./js/config.js";
+
+        const messageElement = document.getElementById("maintenanceMessage");
+
+        async function loadMaintenanceMessage() {
+            const { data, error } = await supabase.rpc(
+                "get_student_portal_maintenance_status"
+            );
+
+            if (error) {
+                messageElement.textContent =
+                    "The portal is temporarily unavailable. Please check back later.";
+                return;
+            }
+
+            const status = Array.isArray(data) ? data[0] : data;
+
+            if (status?.maintenance_mode !== true) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            messageElement.textContent =
+                status.maintenance_message ||
+                "The portal is temporarily unavailable for maintenance. Please check back later.";
+        }
+
+        loadMaintenanceMessage();
+    </script>
+</body>
+</html>
