@@ -49,8 +49,20 @@ async function getFunctionError(error) {
             if (typeof response.json === "function") {
                 const data = await response.json();
 
+                if (data?.maintenance_mode === true) {
+                    return {
+                        message: data.maintenance_message ||
+                            data.error ||
+                            "The portal is temporarily unavailable for maintenance.",
+                        maintenanceMode: true
+                    };
+                }
+
                 if (data?.error) {
-                    return data.error;
+                    return {
+                        message: data.error,
+                        maintenanceMode: false
+                    };
                 }
             }
         } catch (e) {
@@ -58,7 +70,10 @@ async function getFunctionError(error) {
         }
     }
 
-    return error?.message || "Login failed. Please try again.";
+    return {
+        message: error?.message || "Login failed. Please try again.",
+        maintenanceMode: false
+    };
 }
 
 
@@ -75,7 +90,15 @@ async function completeStudentLogin(loginDetails) {
     );
 
     if (error) {
-        throw new Error(await getFunctionError(error));
+        const functionError = await getFunctionError(error);
+
+        if (functionError.maintenanceMode) {
+            window.location.href = "maintenance.html";
+        }
+
+        const loginError = new Error(functionError.message);
+        loginError.maintenanceMode = functionError.maintenanceMode;
+        throw loginError;
     }
 
     if (!data || !data.success || !data.session) {
@@ -261,6 +284,27 @@ export async function requireStudent() {
     ) {
         await supabase.auth.signOut();
         window.location.href = "login.html";
+        return null;
+    }
+
+    // Re-check maintenance on every direct student-dashboard visit.
+    const { data: maintenanceRows, error: maintenanceError } =
+        await supabase.rpc("get_student_portal_maintenance_status");
+
+    if (maintenanceError) {
+        console.error("Could not verify portal maintenance status:", maintenanceError);
+        throw new Error(
+            "The portal could not verify its availability. Please reload the page."
+        );
+    }
+
+    const maintenanceStatus = Array.isArray(maintenanceRows)
+        ? maintenanceRows[0]
+        : maintenanceRows;
+
+    if (maintenanceStatus?.maintenance_mode === true) {
+        await supabase.auth.signOut();
+        window.location.replace("maintenance.html");
         return null;
     }
 
