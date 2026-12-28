@@ -194,6 +194,9 @@
     import {
         loadCourses
     } from "./js/courses.js";
+    import {
+    loadStudentCourses
+} from "./js/student-courses.js";
 
     import {
         loadAdminMaterials
@@ -458,8 +461,29 @@
 
                 else if (section === "courses") {
 
-                    await loadCourses(adminContent);
+    const role = window.currentAdminProfile?.role;
 
+    if (role === "super_admin") {
+
+        await loadCourses(adminContent);
+
+    } else if (
+        role === "course_rep" ||
+        role === "assistant_course_rep"
+    ) {
+
+        await loadStudentCourses(adminContent);
+
+    } else {
+
+        adminContent.innerHTML = 
+            <div class="empty-state">
+                <h3>Access Restricted</h3>
+                <p>You do not have permission to access this section.</p>
+            </div>
+        ;
+
+    }
                 }
 
                 else if (section === "materials") {
