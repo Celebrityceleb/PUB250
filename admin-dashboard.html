@@ -197,7 +197,7 @@
         logout
     } from "./js/auth.js";
 
-    import { supabase } from "./js/config.js";
+    import { supabase } from "./js/config.js";\n\n    import { loadAdminQuiz } from "./js/admin-quiz.js";
 
     import {
         loadAdminManagement
@@ -515,6 +515,28 @@
                 else if (section === "registrations") {
 
                     await loadRegistrations(adminContent);
+
+                }
+
+
+                /* QUIZ CENTRE — SUPER ADMIN ONLY */
+
+                else if (section === "quiz-centre") {
+
+                    if (window.currentAdminProfile?.role !== "super_admin") {
+
+                        adminContent.innerHTML = `
+                            <div class="admin-panel">
+                                <h3>Access Restricted</h3>
+                                <p>Only the Super Administrator can manage course tests.</p>
+                            </div>
+                        `;
+
+                    } else {
+
+                        await loadAdminQuiz(adminContent);
+
+                    }
 
                 }
 
