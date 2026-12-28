@@ -52,7 +52,29 @@ async function loadQuizCentre() {
     if (error) return showError(error.message);
 
     const tests = testsResult.data || [];
-    const attempts = attemptsResult.data || [];
+    let attempts = attemptsResult.data || [];
+
+    // Automatically finalize attempts whose server-side time limit has passed.
+    for (const attempt of attempts.filter(item => item.status === "in_progress")) {
+        const test = tests.find(item => item.id === attempt.test_id);
+        if (!test?.duration_minutes || !attempt.started_at) continue;
+        const deadline = new Date(attempt.started_at).getTime() + Number(test.duration_minutes) * 60000;
+        if (Date.now() >= deadline) {
+            const { error: finalizeError } = await supabase.rpc("resume_course_test", {
+                p_attempt_id: attempt.id
+            });
+            if (finalizeError) console.error("Could not finalize expired attempt:", finalizeError.message);
+        }
+    }
+
+    // Reload statuses and scores after any expired attempts have been finalized.
+    const { data: refreshedAttempts, error: refreshError } = await supabase
+        .from("test_attempts")
+        .select("id, test_id, attempt_number, status, total_questions, correct_count, wrong_count, score, started_at, submitted_at")
+        .eq("student_id", activeProfile?.id)
+        .order("started_at", { ascending: false });
+    if (refreshError) return showError(refreshError.message);
+    attempts = refreshedAttempts || [];
 
     quizRoot.innerHTML = `
         <section class="quiz-admin-page">
@@ -129,6 +151,7 @@ async function startTest(testId) {
 
     const { data: resumed, error: resumeError } = await supabase.rpc("resume_course_test", { p_attempt_id: data.attempt_id });
     if (resumeError) return showError(resumeError.message);
+    if (resumed?.expired) return renderResult(resumed, data.attempt_id, true);
     currentAttempt = resumed;
     renderAttempt();
 }
@@ -137,6 +160,7 @@ async function resumeTest(attemptId) {
     quizRoot.innerHTML = '<div class="admin-panel"><p>Restoring your test...</p></div>';
     const { data, error } = await supabase.rpc("resume_course_test", { p_attempt_id: attemptId });
     if (error) return showError(error.message);
+    if (data?.expired) return renderResult(data, attemptId, true);
     currentAttempt = data;
     renderAttempt();
 }
