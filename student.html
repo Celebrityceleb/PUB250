@@ -10,6 +10,9 @@
     <title>Student Dashboard | PUB250</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { visibility: hidden; }
+    </style>
 </head>
 
 <body class="admin-dashboard-page">
@@ -728,6 +731,8 @@ import {
 
                 if (!studentProfile) return;
 
+                // Keep dashboard content hidden until authentication and maintenance checks pass.
+                document.body.style.visibility = "visible";
 
                 const name =
                     studentProfile.full_name || "Student";
