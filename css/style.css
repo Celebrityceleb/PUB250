@@ -9001,3 +9001,79 @@ input {
         padding: 13px;
     }
 }
+
+
+/* =========================================
+   PUB250 — QUIZ MANAGEMENT
+========================================= */
+.quiz-admin-page{width:100%;max-width:1250px;margin:0 auto;padding-bottom:35px;color:#263449}
+.quiz-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px;padding:24px 26px;background:linear-gradient(135deg,#101E35,#1c3458);border-radius:13px;color:#fff}
+.quiz-admin-heading h2{margin:5px 0 7px;color:#fff;font-size:24px}
+.quiz-admin-heading p{margin:0;color:#d5deeb;font-size:13px;line-height:1.6}
+.quiz-primary-button,.quiz-secondary-button,.quiz-admin-course-actions button{min-height:40px;padding:10px 15px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.quiz-primary-button{border:1px solid #d7b65d;background:#d7b65d;color:#101E35}
+.quiz-primary-button:hover{background:#e5c875}
+.quiz-secondary-button{border:1px solid #d8e0ea;background:#fff;color:#263449}
+.quiz-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:23px}
+.quiz-admin-stats article{padding:18px 20px;background:#fff;border:1px solid #e5eaf1;border-radius:10px}
+.quiz-admin-stats span{display:block;color:#778397;font-size:12px}
+.quiz-admin-stats strong{display:block;margin-top:7px;color:#101E35;font-size:26px}
+.quiz-admin-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 14px}
+.quiz-admin-list-heading h3{margin:0 0 5px;color:#101E35;font-size:18px}
+.quiz-admin-list-heading p{margin:0;color:#7b8798;font-size:12px}
+.quiz-admin-test-list{display:flex;flex-direction:column;gap:12px}
+.quiz-admin-course-card{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px;background:#fff;border:1px solid #e5eaf1;border-radius:10px}
+.quiz-admin-course-info{min-width:0}
+.quiz-course-code{display:inline-block;margin-bottom:6px;color:#a27b1c;font-size:11px;font-weight:800;letter-spacing:.05em}
+.quiz-admin-course-info h3{margin:0 0 7px;color:#101E35;font-size:16px}
+.quiz-admin-course-info p{margin:0 0 9px;color:#7b8798;font-size:12px}
+.quiz-admin-status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800}
+.quiz-admin-status.published{background:#e9f8ef;color:#15803d}
+.quiz-admin-status.draft{background:#f1f3f6;color:#687589}
+.quiz-admin-course-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.quiz-admin-course-actions button{border:1px solid #dce3ec;background:#f8fafc;color:#263449}
+.quiz-admin-course-actions button:hover{border-color:#d7b65d;background:#fffaf0}
+.quiz-admin-form{padding:23px;background:#fff;border:1px solid #e5eaf1;border-radius:11px}
+.quiz-admin-form>label{display:flex;flex-direction:column;gap:7px;margin-bottom:17px;color:#263449;font-size:12px;font-weight:700}
+.quiz-admin-form input:not([type=checkbox]),.quiz-admin-form select,.quiz-admin-form textarea{width:100%;min-height:43px;padding:11px 12px;border:1px solid #dce3ec;border-radius:7px;background:#fff;color:#263449;font:13px inherit;outline:none}
+.quiz-admin-form textarea{resize:vertical;line-height:1.6}
+.quiz-admin-form input:focus,.quiz-admin-form select:focus,.quiz-admin-form textarea:focus{border-color:#1c3458;box-shadow:0 0 0 3px rgba(28,52,88,.08)}
+.quiz-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.quiz-form-grid label{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;color:#263449;font-size:12px;font-weight:700}
+.quiz-check-row{display:flex!important;align-items:center;flex-direction:row!important;gap:9px!important;padding:11px 13px;background:#f7f9fc;border:1px solid #e8edf3;border-radius:7px}
+.quiz-check-row input{width:17px;height:17px;accent-color:#101E35}
+.quiz-form-note{padding:12px 14px;background:#faf7ed;border-left:3px solid #d7b65d;color:#665b3d;font-size:11px;line-height:1.6}
+.quiz-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.quiz-form-error{color:#b42318;font-size:12px}
+.quiz-admin-message{margin:0 0 16px;padding:12px 14px;border-radius:7px;font-size:12px;line-height:1.5}
+.quiz-admin-message[hidden]{display:none}
+.quiz-admin-message.success{background:#edf8f0;color:#18743b}
+.quiz-admin-message.error{background:#fff0f0;color:#b42318}
+.quiz-question-bank-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:20px 0;padding:17px;background:#fff;border:1px solid #e5eaf1;border-radius:9px}
+.quiz-question-bank-toolbar p{margin:5px 0 0;color:#778397;font-size:11px}
+.quiz-question-list{display:flex;flex-direction:column;gap:12px}
+.quiz-question-admin-card{padding:18px;background:#fff;border:1px solid #e5eaf1;border-radius:9px}
+.quiz-question-admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#101E35;font-size:12px}
+.quiz-question-admin-top button{margin-left:6px;padding:7px 10px;border:1px solid #dce3ec;border-radius:6px;background:#f8fafc;font-size:11px;cursor:pointer}
+.quiz-question-admin-top button.danger{color:#b42318}
+.quiz-question-admin-card>p{color:#263449;font-size:13px;font-weight:650;line-height:1.6}
+.quiz-question-admin-card ol{padding-left:22px;color:#687589;font-size:12px;line-height:1.8}
+.quiz-question-admin-card li.correct{color:#15803d;font-weight:700}
+.quiz-results-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e5eaf1;border-radius:9px}
+.quiz-results-table{width:100%;border-collapse:collapse;min-width:700px}
+.quiz-results-table th,.quiz-results-table td{padding:13px 14px;border-bottom:1px solid #edf0f4;text-align:left;font-size:12px}
+.quiz-results-table th{background:#f7f9fc;color:#536176;font-size:11px}
+.quiz-results-table td{color:#263449}
+.quiz-access-denied{text-align:center}
+@media(max-width:760px){
+ .quiz-admin-heading,.quiz-admin-course-card{align-items:stretch;flex-direction:column}
+ .quiz-admin-heading{padding:20px 17px}
+ .quiz-admin-heading h2{font-size:21px}
+ .quiz-admin-stats{grid-template-columns:1fr 1fr}
+ .quiz-admin-course-actions{justify-content:flex-start}
+ .quiz-admin-course-actions button{flex:1}
+ .quiz-form-grid{grid-template-columns:1fr}
+ .quiz-form-actions{flex-direction:column-reverse}
+ .quiz-form-actions button{width:100%}
+ .quiz-question-bank-toolbar{align-items:stretch;flex-direction:column}
+}
