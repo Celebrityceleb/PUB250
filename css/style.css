@@ -8221,3 +8221,242 @@ input {
         padding: 11px 12px;
     }
 }
+/* =========================================
+   PUB250 — ACTIVITY LOGS
+========================================= */
+
+.activity-logs-section {
+    width: 100%;
+    padding: 28px;
+    background: #FFFFFF;
+    border: 1px solid #E8ECF2;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(16, 30, 53, 0.04);
+}
+
+.activity-logs-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #EDF0F4;
+}
+
+.activity-logs-heading h2 {
+    color: #101E35;
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.activity-logs-heading p {
+    color: #8290A3;
+    font-size: 13px;
+    margin: 0;
+}
+
+#refreshActivityLogs {
+    min-height: 42px;
+    padding: 10px 19px;
+    background: #101E35;
+    color: #FFFFFF;
+    border: 1px solid #D7B65D;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#refreshActivityLogs:hover {
+    background: #1C2E4B;
+    transform: translateY(-2px);
+}
+
+/* ACTIVITY SUMMARY */
+
+.activity-log-summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 24px 0;
+    padding: 19px 22px;
+    background: linear-gradient(
+        110deg,
+        #101E35,
+        #1C2E4B
+    );
+    border-radius: 12px;
+    color: #FFFFFF;
+}
+
+.activity-log-summary strong {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #D7B65D;
+    color: #101E35;
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.activity-log-summary span {
+    color: #E5EAF1;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ACTIVITY LIST */
+
+.activity-log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.activity-log-card {
+    position: relative;
+    padding: 21px;
+    background: #FFFFFF;
+    border: 1px solid #E7EBF1;
+    border-left: 4px solid #D7B65D;
+    border-radius: 11px;
+    transition: 0.2s ease;
+}
+
+.activity-log-card:hover {
+    border-color: #D7B65D;
+    box-shadow: 0 6px 18px rgba(16, 30, 53, 0.06);
+    transform: translateY(-2px);
+}
+
+.activity-log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 17px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #F0F2F5;
+}
+
+.activity-log-header strong {
+    color: #101E35;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.activity-log-header span {
+    padding: 6px 10px;
+    background: #F3F5F8;
+    color: #69778B;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.activity-log-card p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 10px 0 0;
+    color: #566478;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.activity-log-card p strong {
+    color: #101E35;
+    font-weight: 700;
+}
+
+.activity-log-note {
+    margin-top: 20px;
+    color: #98A2B1;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* EMPTY STATE */
+
+.activity-log-list .empty-state {
+    padding: 55px 20px;
+    background: #FAFBFD;
+    border: 1px dashed #DCE2EB;
+    border-radius: 12px;
+}
+
+.activity-log-list .empty-state h3 {
+    color: #101E35;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.activity-log-list .empty-state p {
+    color: #8793A4;
+    font-size: 12px;
+}
+
+/* ERROR MESSAGE */
+
+.activity-logs-section .error-message {
+    padding: 15px;
+    color: #B42318;
+    background: #FEF3F2;
+    border: 1px solid #FECACA;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 700px) {
+    .activity-logs-section {
+        padding: 19px 14px;
+        border-radius: 12px;
+    }
+
+    .activity-logs-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .activity-logs-heading h2 {
+        font-size: 21px;
+    }
+
+    #refreshActivityLogs {
+        width: 100%;
+    }
+
+    .activity-log-summary {
+        padding: 16px;
+        margin: 19px 0;
+    }
+
+    .activity-log-card {
+        padding: 16px 13px;
+    }
+
+    .activity-log-header {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .activity-log-header span {
+        align-self: flex-start;
+    }
+
+    .activity-log-card p {
+        font-size: 11px;
+    }
+}
