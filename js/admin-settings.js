@@ -548,9 +548,10 @@ function renderPortalSettings() {
             </div>
 
             <p class="settings-note">
-                Saving maintenance mode here stores the setting.
-                It does not yet block student access; that requires
-                connecting the setting to the student-facing portal.
+                When maintenance mode is enabled, student access is blocked
+                and the configured maintenance message is displayed.
+                Changes to maintenance mode and its message are recorded
+                automatically in Activity Logs.
             </p>
 
             <button type="submit" class="settings-save-button">
