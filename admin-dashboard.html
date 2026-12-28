@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -118,7 +119,8 @@
             </header>
 
             <section class="admin-content" id="adminContent">
-              <div class="admin-welcome">
+
+                <div class="admin-welcome">
                     <div>
                         <span class="admin-section-eyebrow">
                             ADMINISTRATOR WORKSPACE
@@ -262,7 +264,8 @@
 
 
     async function loadOverviewStats() {
-      const statistics = [
+
+        const statistics = [
 
             {
                 element: "totalStudents",
@@ -330,7 +333,7 @@
                 } catch (error) {
 
                     console.error(
-                        Failed to load ${stat.element}:,
+                        `Failed to load ${stat.element}:`,
                         error
                     );
 
@@ -434,7 +437,8 @@
             await loadOverviewStats();
 
         } catch (error) {
-          console.error(
+
+            console.error(
                 "Dashboard initialisation failed:",
                 error
             );
@@ -534,7 +538,7 @@
 
                     else {
 
-                        adminContent.innerHTML = 
+                        adminContent.innerHTML = `
                             <div class="empty-state">
                                 <h3>Access Restricted</h3>
 
@@ -543,7 +547,7 @@
                                     to access this section.
                                 </p>
                             </div>
-                        ;
+                        `;
 
                     }
 
@@ -614,7 +618,8 @@
 
 
                     if (!allowedRoles.includes(role)) {
-                      adminContent.innerHTML = 
+
+                        adminContent.innerHTML = `
                             <div class="management-message error">
 
                                 <h3>Access Restricted</h3>
@@ -625,7 +630,7 @@
                                 </p>
 
                             </div>
-                        ;
+                        `;
 
                     }
 
@@ -642,7 +647,7 @@
 
                 else {
 
-                    adminContent.innerHTML = 
+                    adminContent.innerHTML = `
 
                         <div class="admin-panel">
 
@@ -661,7 +666,7 @@
 
                         </div>
 
-                    ;
+                    `;
 
                 }
 
