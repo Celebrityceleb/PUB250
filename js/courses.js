@@ -1038,7 +1038,10 @@ console.log("CHAPTER DELETE DEBUG:", {
         .eq("id", chapterId)
         .eq("course_id", activeCourse.id)
         .select("id");
-
+console.log("CHAPTER DELETE RESPONSE:", {
+    data,
+    error
+});
     if (error) {
         notify(getErrorMessage(error));
         return;
