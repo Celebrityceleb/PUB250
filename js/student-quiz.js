@@ -5,6 +5,7 @@ let currentAttempt = null;
 let timerHandle = null;
 let secondsLeft = 0;
 let activeProfile = null;
+let answerSaveQueue = Promise.resolve();
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
@@ -82,7 +83,7 @@ async function loadQuizCentre() {
                                 ${latest && latest.status !== "in_progress" ? `<span class="quiz-admin-status published">Latest score: ${Number(latest.score || 0).toFixed(2)}%</span>` : ""}
                             </div>
                             <div class="quiz-admin-course-actions">
-                                <button type="button" data-start-test="${esc(test.id)}" ${test.max_attempts != null && used >= test.max_attempts ? "disabled" : ""}>Start Test</button>
+                                ${latest?.status === "in_progress" ? `<button type="button" data-resume-attempt="${esc(latest.id)}">Resume Test</button>` : `<button type="button" data-start-test="${esc(test.id)}" ${test.max_attempts != null && used >= test.max_attempts ? "disabled" : ""}>Start Test</button>`}
                                 ${latest && latest.status !== "in_progress" ? `<button type="button" data-review-attempt="${esc(latest.id)}">Review Latest Attempt</button>` : ""}
                             </div>
                         </article>`;
@@ -101,7 +102,7 @@ async function loadQuizCentre() {
                             </div>
                             <p>${esc(test?.test_title || course.course_title || "Course Test")}</p>
                             <p>${attempt.status === "in_progress" ? "Not yet submitted" : `Score: ${Number(attempt.score || 0).toFixed(2)}% · ${attempt.correct_count || 0} correct · ${attempt.wrong_count || 0} wrong`}</p>
-                            ${attempt.status !== "in_progress" ? `<button type="button" data-review-attempt="${esc(attempt.id)}">Review Answers</button>` : ""}
+                            ${attempt.status === "in_progress" ? `<button type="button" data-resume-attempt="${esc(attempt.id)}">Resume Test</button>` : `<button type="button" data-review-attempt="${esc(attempt.id)}">Review Answers</button>`}
                         </article>`;
                 }).join("") : '<div class="admin-panel"><p class="admin-placeholder">You have not taken any tests yet.</p></div>'}
             </div>
@@ -110,6 +111,8 @@ async function loadQuizCentre() {
     quizRoot.querySelector("#refreshStudentQuiz")?.addEventListener("click", loadQuizCentre);
     quizRoot.querySelectorAll("[data-start-test]").forEach(button =>
         button.addEventListener("click", () => startTest(button.dataset.startTest)));
+    quizRoot.querySelectorAll("[data-resume-attempt]").forEach(button =>
+        button.addEventListener("click", () => resumeTest(button.dataset.resumeAttempt)));
     quizRoot.querySelectorAll("[data-review-attempt]").forEach(button =>
         button.addEventListener("click", () => reviewAttempt(button.dataset.reviewAttempt)));
 }
@@ -124,6 +127,16 @@ async function startTest(testId) {
         return showError("The test could not be started because the server returned an unexpected response.");
     }
 
+    const { data: resumed, error: resumeError } = await supabase.rpc("resume_course_test", { p_attempt_id: data.attempt_id });
+    if (resumeError) return showError(resumeError.message);
+    currentAttempt = resumed;
+    renderAttempt();
+}
+
+async function resumeTest(attemptId) {
+    quizRoot.innerHTML = '<div class="admin-panel"><p>Restoring your test...</p></div>';
+    const { data, error } = await supabase.rpc("resume_course_test", { p_attempt_id: attemptId });
+    if (error) return showError(error.message);
     currentAttempt = data;
     renderAttempt();
 }
@@ -143,7 +156,7 @@ function renderAttempt() {
                         <p>${esc(question.question)}</p>
                         <div class="student-quiz-options">
                             ${(question.options || []).map(option => `
-                                <label><input type="radio" name="question-${esc(question.id)}" value="${esc(option.key)}">
+                                <label><input type="radio" name="question-${esc(question.id)}" value="${esc(option.key)}" ${question.selected_option === option.key ? "checked" : ""}>
                                     <span><strong>${esc(option.key)}.</strong> ${esc(option.text)}</span>
                                 </label>`).join("")}
                         </div>
@@ -162,9 +175,18 @@ function renderAttempt() {
         await loadQuizCentre();
     });
     quizRoot.querySelector("#submitStudentTest").addEventListener("click", () => submitAttempt(false));
+    quizRoot.querySelectorAll('.student-quiz-options input[type="radio"]').forEach(input => {
+        input.addEventListener("change", () => {
+            const answers = collectCurrentAnswers();
+            answerSaveQueue = answerSaveQueue.then(() => supabase.rpc("save_course_test_answers", {
+                p_attempt_id: currentAttempt.attempt_id, p_answers: answers
+            })).then(({ error }) => { if (error) console.error("Could not save quiz answer:", error.message); });
+        });
+    });
 
     if (attempt.duration_minutes) {
-        secondsLeft = Number(attempt.duration_minutes) * 60;
+        const elapsed = Math.max(0, Math.floor((Date.now() - new Date(attempt.started_at).getTime()) / 1000));
+        secondsLeft = Math.max(0, Number(attempt.duration_minutes) * 60 - elapsed);
         updateTimer();
         timerHandle = setInterval(() => {
             secondsLeft -= 1;
@@ -185,6 +207,13 @@ function updateTimer() {
     timer.textContent = "Time left: " + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
 }
 
+function collectCurrentAnswers() {
+    return currentAttempt.questions.map(question => {
+        const selected = quizRoot.querySelector(`input[name="question-${CSS.escape(question.id)}"]:checked`);
+        return { question_id: question.id, selected_option: selected?.value || null };
+    });
+}
+
 async function submitAttempt(autoSubmitted) {
     const button = quizRoot.querySelector("#submitStudentTest");
     if (!currentAttempt || button?.disabled) return;
@@ -196,10 +225,8 @@ async function submitAttempt(autoSubmitted) {
     }
     stopTimer();
 
-    const answers = currentAttempt.questions.map(question => {
-        const selected = quizRoot.querySelector(`input[name="question-${CSS.escape(question.id)}"]:checked`);
-        return { question_id: question.id, selected_option: selected?.value || null };
-    });
+    await answerSaveQueue;
+    const answers = collectCurrentAnswers();
 
     const { data, error } = await supabase.rpc("submit_course_test", {
         p_attempt_id: currentAttempt.attempt_id,
