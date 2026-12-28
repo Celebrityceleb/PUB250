@@ -1023,8 +1023,8 @@ async function deleteChapter(chapterId) {
     if (!chapter) return;
 
     const confirmed = confirm(
-        Delete "${chapter.chapter_title}" and all its topics? This cannot be undone.
-    );
+    `Delete "${chapter.chapter_title}" and all its topics? This cannot be undone.`
+);
 
     if (!confirmed) return;
 
