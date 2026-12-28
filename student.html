@@ -65,6 +65,11 @@
                 </button>
 
                 <button class="admin-nav-item"
+                    data-section="quiz-centre">
+                    <span>✓</span> Quiz Centre
+                </button>
+
+                <button class="admin-nav-item"
                     data-section="materials">
                     <span>▣</span> Lecture Materials
                 </button>
@@ -327,6 +332,9 @@ import {
     loadStudentCourses
 } from "./js/student-courses.js";
 import {
+    loadStudentQuiz
+} from "./js/student-quiz.js";
+import {
     loadStudentMaterials
 } from "./js/student-materials.js";
       import {
@@ -480,6 +488,14 @@ import {
     pageTitle.textContent = "Courses";
 
     await loadStudentCourses(content);
+
+    return;
+          }
+          if (section === "quiz-centre") {
+
+    pageTitle.textContent = "Quiz Centre";
+
+    await loadStudentQuiz(content, studentProfile);
 
     return;
           }
