@@ -553,6 +553,45 @@ import {
     return;
           }
 
+          if (section === "calendar") {
+    pageTitle.textContent = "Academic Calendar";
+    content.innerHTML = `
+        <div class="admin-welcome">
+            <div>
+                <span class="admin-section-eyebrow">OFFICIAL UNIVERSITY INFORMATION</span>
+                <h2>UNIBEN Academic Calendar</h2>
+                <p>Check the University's official academic calendar for confirmed dates and updates.</p>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-heading">
+                <h3>Where to find the latest academic calendar</h3>
+            </div>
+            <p>
+                The PUB250 Student Portal does not publish or independently set the University's academic calendar.
+                To avoid relying on outdated or unofficial dates, visit the official University of Benin website.
+            </p>
+            <p>
+                On the UNIBEN homepage, look for the <strong>Academic Calendar</strong> section.
+                Open the calendar or download the undergraduate calendar to confirm lecture dates,
+                revision periods, examinations, semester breaks and any updates issued by the University.
+            </p>
+            <p>
+                <a href="https://www.uniben.edu/" target="_blank" rel="noopener noreferrer"
+                   class="quiz-primary-button" style="display:inline-flex;text-decoration:none;margin-top:12px;">
+                    Open Official UNIBEN Website ↗
+                </a>
+            </p>
+            <p class="admin-placeholder" style="margin-top:16px;">
+                Always confirm important academic dates from an official UNIBEN announcement.
+                If the calendar is revised, the University's latest published version takes precedence.
+            </p>
+        </div>
+    `;
+    return;
+          }
+
 
             if (section === "profile") {
 
