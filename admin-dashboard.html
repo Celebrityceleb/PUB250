@@ -218,6 +218,14 @@
     } from "./js/student-courses.js";
 
     import {
+        loadStudentMaterials
+    } from "./js/student-materials.js";
+
+    import {
+        loadStudentPastQuestions
+    } from "./js/student-past-questions.js";
+
+    import {
         loadAdminMaterials
     } from "./js/admin-materials.js";
 
@@ -588,7 +596,13 @@
 
                 else if (section === "materials") {
 
-                    await loadAdminMaterials(adminContent);
+                    const role = window.currentAdminProfile?.role;
+
+                    if (role === "super_admin") {
+                        await loadAdminMaterials(adminContent);
+                    } else {
+                        await loadStudentMaterials(adminContent);
+                    }
 
                 }
 
@@ -597,7 +611,13 @@
 
                 else if (section === "past-questions") {
 
-                    await loadAdminPastQuestions(adminContent);
+                    const role = window.currentAdminProfile?.role;
+
+                    if (role === "super_admin") {
+                        await loadAdminPastQuestions(adminContent);
+                    } else {
+                        await loadStudentPastQuestions(adminContent);
+                    }
 
                 }
 
