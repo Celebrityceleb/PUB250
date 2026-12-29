@@ -629,6 +629,48 @@
                 }
 
 
+                /* ACADEMIC CALENDAR — OFFICIAL UNIBEN SOURCE */
+
+                else if (section === "calendar") {
+
+                    adminContent.innerHTML = `
+                        <div class="admin-welcome">
+                            <div>
+                                <span class="admin-section-eyebrow">OFFICIAL UNIVERSITY INFORMATION</span>
+                                <h2>UNIBEN Academic Calendar</h2>
+                                <p>Direct students to the University's official source for confirmed academic dates.</p>
+                            </div>
+                        </div>
+
+                        <div class="admin-panel">
+                            <div class="admin-panel-heading">
+                                <h3>Official academic calendar</h3>
+                            </div>
+                            <p>
+                                The PUB250 portal does not independently publish or set the University's academic calendar.
+                                Students should use the official University of Benin website to view the latest calendar
+                                and announcements.
+                            </p>
+                            <p>
+                                Ask students to open the UNIBEN website and select the Academic Calendar section.
+                                They should confirm lecture dates, registration deadlines, examinations and any revised
+                                academic notices directly from the University.
+                            </p>
+                            <p>
+                                <a href="https://www.uniben.edu/" target="_blank" rel="noopener noreferrer"
+                                   class="quiz-primary-button" style="display:inline-flex;text-decoration:none;margin-top:12px;">
+                                    Open Official UNIBEN Website ↗
+                                </a>
+                            </p>
+                            <p class="admin-placeholder" style="margin-top:16px;">
+                                The University's latest official announcement takes precedence over any older calendar copy.
+                            </p>
+                        </div>
+                    `;
+
+                }
+
+
                 /* ADMIN MANAGEMENT */
 
                 else if (section === "admin-management") {
